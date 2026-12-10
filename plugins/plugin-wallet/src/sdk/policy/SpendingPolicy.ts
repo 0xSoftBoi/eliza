@@ -191,6 +191,17 @@ export class SpendingPolicy {
   // ─── Private Logic ──────────────────────────────────────────────────────────
 
   private async _check(payment: PaymentIntent): Promise<PolicyResult> {
+    // Amounts are expressed in the smallest token unit, so fractional or
+    // unsafe integers cannot be accounted for without precision loss.
+    if (!Number.isSafeInteger(payment.amount) || payment.amount <= 0) {
+      const result: PolicyResult = {
+        status: "rejected",
+        reason: "Payment amount must be a positive safe integer.",
+      };
+      await this.log(payment, result);
+      return result;
+    }
+
     // 1. MerchantAllowlist check (only enforced when allowlist is non-empty)
     if (this.allowlist.size > 0) {
       const merchant = payment.merchant.toLowerCase();

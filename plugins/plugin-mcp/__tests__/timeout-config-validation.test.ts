@@ -21,7 +21,7 @@ describe("MCP timeout config validation", () => {
     "rejects invalid stdio timeout %s",
     (value) => expect(isMcpSettings(stdio(value))).toBe(false),
   );
-  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, MAX_MCP_TIMEOUT_MS + 1, Number.MAX_VALUE])(
     "rejects invalid HTTP timeout %s",
     (value) => expect(isMcpSettings(http(value))).toBe(false),
   );

@@ -48,7 +48,8 @@ describe("SpendingPolicy amount validation", () => {
   it("preserves positive safe-integer payments", async () => {
     const policy = new SpendingPolicy({});
     expect(
-      (await policy.check({ merchant, amount: Number.MAX_SAFE_INTEGER })).status,
+      (await policy.check({ merchant, amount: Number.MAX_SAFE_INTEGER }))
+        .status,
     ).toBe("approved");
   });
 });

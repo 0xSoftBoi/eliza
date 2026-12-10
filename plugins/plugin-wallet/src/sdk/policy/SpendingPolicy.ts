@@ -243,7 +243,7 @@ export class SpendingPolicy {
       const draftId = nextId("draft");
       const draft: DraftEntry = {
         draftId,
-        payment,
+        payment: { ...payment },
         queuedAt: payment.timestamp ?? new Date().toISOString(),
         approved: false,
         rejected: false,

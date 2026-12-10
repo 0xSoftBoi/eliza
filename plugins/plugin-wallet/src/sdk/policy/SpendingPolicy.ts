@@ -106,7 +106,11 @@ export class SpendingPolicy {
   private drafts: Map<string, DraftEntry>;
 
   constructor(config: SpendingPolicyConfig) {
-    this.config = {\n      ...config,\n      merchantAllowlist: config.merchantAllowlist ? [...config.merchantAllowlist] : undefined,\n      rollingCap: config.rollingCap ? { ...config.rollingCap } : undefined,\n    };
+    this.config = {
+      ...config,
+      merchantAllowlist: config.merchantAllowlist ? [...config.merchantAllowlist] : undefined,
+      rollingCap: config.rollingCap ? { ...config.rollingCap } : undefined,
+    };
     this.allowlist = new Set(
       (this.config.merchantAllowlist ?? []).map((m) => m.toLowerCase()),
     );
@@ -167,30 +171,30 @@ export class SpendingPolicy {
 
   // ─── Draft queue management ─────────────────────────────────────────────────
 
-  /** Approve a queued draft by its draftId. Returns false if not found. */
+  /** Approve a queued draft by its draftId. Returns false if missing or rejected. */
   approveDraft(draftId: string): boolean {
     const draft = this.drafts.get(draftId);
-    if (!draft) return false;
+    if (!draft || draft.rejected) return false;
     draft.approved = true;
     return true;
   }
 
-  /** Reject a queued draft by its draftId. Returns false if not found. */
+  /** Reject a queued draft by its draftId. Returns false if missing or approved. */
   rejectDraft(draftId: string): boolean {
     const draft = this.drafts.get(draftId);
-    if (!draft) return false;
+    if (!draft || draft.approved) return false;
     draft.rejected = true;
     return true;
   }
 
   /** Return all pending drafts awaiting approval or rejection. */
   getPendingDrafts(): DraftEntry[] {
-    return Array.from(this.drafts.values()).filter(
-      (d) => !d.approved && !d.rejected,
-    );
+    return Array.from(this.drafts.values())
+      .filter((draft) => !draft.approved && !draft.rejected)
+      .map(cloneDraft);
   }
 
-  /** Return all drafts. */
+  /** Return all drafts as detached snapshots. */
   getAllDrafts(): DraftEntry[] {
     return Array.from(this.drafts.values(), cloneDraft);
   }

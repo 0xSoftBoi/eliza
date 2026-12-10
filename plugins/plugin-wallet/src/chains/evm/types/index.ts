@@ -59,25 +59,24 @@ export const PrivateKeySchema = z
   .regex(/^0x[a-fA-F0-9]{64}$/, "Invalid private key format")
   .transform((key) => key as `0x${string}`);
 
-export const AmountSchema = z.string().refine(
-  (val) => {
-    const num = parseFloat(val);
-    return !Number.isNaN(num) && num > 0;
-  },
-  { message: "Amount must be a positive number" }
-);
+// Match the decimal grammar consumed by parseUnits. Keep the value as a
+// string: Number() can underflow tiny valid decimals or lose integer precision.
+const DECIMAL_AMOUNT_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+function isPositiveDecimalAmount(value: string): boolean {
+  return DECIMAL_AMOUNT_PATTERN.test(value) && /[1-9]/.test(value);
+}
+
+export const AmountSchema = z.string().refine(isPositiveDecimalAmount, {
+  message: "Amount must be a positive decimal number",
+});
 
 export const OptionalAmountSchema = z
   .string()
   .optional()
-  .refine(
-    (val) => {
-      if (val === undefined) return true;
-      const num = parseFloat(val);
-      return !Number.isNaN(num) && num > 0;
-    },
-    { message: "If provided, amount must be a positive number" }
-  );
+  .refine((value) => value === undefined || isPositiveDecimalAmount(value), {
+    message: "If provided, amount must be a positive decimal number",
+  });
 
 export interface Transaction {
   readonly hash: Hash;

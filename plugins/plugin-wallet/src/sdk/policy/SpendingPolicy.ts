@@ -89,6 +89,13 @@ function nextId(prefix: string): string {
   return `${prefix}-${Date.now()}-${++_idCounter}`;
 }
 
+function cloneDraft(draft: DraftEntry): DraftEntry {
+  return {
+    ...draft,
+    payment: { ...draft.payment },
+  };
+}
+
 // ─── SpendingPolicy ───────────────────────────────────────────────────────────
 
 export class SpendingPolicy {
@@ -99,9 +106,9 @@ export class SpendingPolicy {
   private drafts: Map<string, DraftEntry>;
 
   constructor(config: SpendingPolicyConfig) {
-    this.config = config;
+    this.config = {\n      ...config,\n      merchantAllowlist: config.merchantAllowlist ? [...config.merchantAllowlist] : undefined,\n      rollingCap: config.rollingCap ? { ...config.rollingCap } : undefined,\n    };
     this.allowlist = new Set(
-      (config.merchantAllowlist ?? []).map((m) => m.toLowerCase()),
+      (this.config.merchantAllowlist ?? []).map((m) => m.toLowerCase()),
     );
     this.spendWindow = [];
     this.auditLog = [];
@@ -155,7 +162,7 @@ export class SpendingPolicy {
 
   /** Return the full, immutable audit log (copy). */
   getAuditLog(): AuditEntry[] {
-    return [...this.auditLog];
+    return this.auditLog.map((entry) => ({ ...entry }));
   }
 
   // ─── Draft queue management ─────────────────────────────────────────────────
@@ -185,7 +192,7 @@ export class SpendingPolicy {
 
   /** Return all drafts. */
   getAllDrafts(): DraftEntry[] {
-    return Array.from(this.drafts.values());
+    return Array.from(this.drafts.values(), cloneDraft);
   }
 
   // ─── Private Logic ──────────────────────────────────────────────────────────

@@ -212,7 +212,7 @@ const optionalString = z
     return out.length > 0 ? out : undefined;
   });
 
-const DECIMAL_AMOUNT_PATTERN = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+const DECIMAL_AMOUNT_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
 
 function isPositiveDecimalAmount(value: string): boolean {
   return DECIMAL_AMOUNT_PATTERN.test(value) && /[1-9]/.test(value);

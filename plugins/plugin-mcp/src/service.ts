@@ -42,7 +42,7 @@ import {
 import {
   BACKOFF_MULTIPLIER,
   type ConnectionState,
-  DEFAULT_MCP_TIMEOUT_SECONDS,
+  DEFAULT_MCP_TIMEOUT_MS,
   DEFAULT_PING_CONFIG,
   type HttpMcpServerConfig,
   INITIAL_RETRY_DELAY,
@@ -626,10 +626,12 @@ export class McpService extends Service {
       throw new Error(`Server "${serverName}" is disabled`);
     }
 
-    let timeout = DEFAULT_MCP_TIMEOUT_SECONDS;
+    let timeout = DEFAULT_MCP_TIMEOUT_MS;
     const config = JSON.parse(connection.server.config) as McpServerConfig;
-    if (config.type === "stdio" && config.timeoutInMillis) {
+    if (config.type === "stdio" && config.timeoutInMillis !== undefined) {
       timeout = config.timeoutInMillis;
+    } else if (config.type !== "stdio" && config.timeout !== undefined) {
+      timeout = config.timeout;
     }
 
     const result = await connection.client.callTool(

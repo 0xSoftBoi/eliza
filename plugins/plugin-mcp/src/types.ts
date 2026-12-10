@@ -20,7 +20,9 @@ import type {
 } from "@modelcontextprotocol/sdk/types.js";
 
 export const MCP_SERVICE_NAME = "mcp" as const;
-export const DEFAULT_MCP_TIMEOUT_SECONDS = 60000;
+export const DEFAULT_MCP_TIMEOUT_MS = 60_000;
+export const DEFAULT_MCP_TIMEOUT_SECONDS = DEFAULT_MCP_TIMEOUT_MS; // @deprecated Use DEFAULT_MCP_TIMEOUT_MS.
+export const MAX_MCP_TIMEOUT_MS = 2_147_483_647;
 export const MIN_MCP_TIMEOUT_SECONDS = 1;
 export const DEFAULT_MAX_RETRIES = 2;
 
@@ -55,6 +57,7 @@ export interface StdioMcpServerConfig {
 export interface HttpMcpServerConfig {
   readonly type: "http" | "streamable-http" | "sse";
   readonly url: string;
+  /** Request timeout in milliseconds. */
   readonly timeout?: number;
 }
 
@@ -69,8 +72,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isPositiveFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value > 0;
+function isValidMcpTimeout(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isFinite(value) &&
+    value > 0 &&
+    value <= MAX_MCP_TIMEOUT_MS
+  );
 }
 
 function isStdioMcpServerConfig(value: unknown): value is StdioMcpServerConfig {
@@ -84,7 +92,7 @@ function isStdioMcpServerConfig(value: unknown): value is StdioMcpServerConfig {
       (isRecord(value.env) &&
         Object.values(value.env).every((entry) => typeof entry === "string"))) &&
     (value.cwd === undefined || typeof value.cwd === "string") &&
-    (value.timeoutInMillis === undefined || isPositiveFiniteNumber(value.timeoutInMillis))
+    (value.timeoutInMillis === undefined || isValidMcpTimeout(value.timeoutInMillis))
   );
 }
 
@@ -93,7 +101,7 @@ function isHttpMcpServerConfig(value: unknown): value is HttpMcpServerConfig {
     isRecord(value) &&
     (value.type === "http" || value.type === "streamable-http" || value.type === "sse") &&
     typeof value.url === "string" &&
-    (value.timeout === undefined || isPositiveFiniteNumber(value.timeout))
+    (value.timeout === undefined || isValidMcpTimeout(value.timeout))
   );
 }
 

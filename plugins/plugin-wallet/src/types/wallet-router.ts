@@ -212,13 +212,15 @@ const optionalString = z
     return out.length > 0 ? out : undefined;
   });
 
+const DECIMAL_AMOUNT_PATTERN = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+
+function isPositiveDecimalAmount(value: string): boolean {
+  return DECIMAL_AMOUNT_PATTERN.test(value) && /[1-9]/.test(value);
+}
+
 const optionalPositiveAmount = optionalString.refine(
-  (value) => {
-    if (value === undefined) return true;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed > 0;
-  },
-  { message: "amount must be a positive number" },
+  (value) => value === undefined || isPositiveDecimalAmount(value),
+  { message: "amount must be a positive decimal number" },
 );
 
 const optionalStringArray = z.preprocess((value) => {

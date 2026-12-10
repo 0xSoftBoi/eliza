@@ -61,7 +61,7 @@ export const PrivateKeySchema = z
 
 // Match the decimal grammar consumed by parseUnits. Keep the value as a
 // string: Number() can underflow tiny valid decimals or lose integer precision.
-const DECIMAL_AMOUNT_PATTERN = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+const DECIMAL_AMOUNT_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
 
 function isPositiveDecimalAmount(value: string): boolean {
   return DECIMAL_AMOUNT_PATTERN.test(value) && /[1-9]/.test(value);
